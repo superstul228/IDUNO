@@ -1,0 +1,38 @@
+# Python кэш и скомпилированные файлы
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+ENV/
+
+# Сборка и дистрибутивы
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Тесты и линтеры
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Редакторы (Vim/Termux, VS Code, PyCharm)
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Временные файлы и ОС
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
