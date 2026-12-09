@@ -25,6 +25,10 @@ class FactEnviroment:
             self.timer += 1
             res = func(self, *args, **kwargs)
             self.journal.append((self.timer, *res))
+            for contr, facts in self.reactivity.items():
+                for fact in facts:
+                    if res[0] == fact[0] and res[1] == fact[2] and res[2] == fact[3]:
+                        self.equal(contr, "TRUE")
             return res
         return inner
 
@@ -68,6 +72,17 @@ class FactEnviroment:
                     return True
         return False
 
+    def will(self, name, other1, other2, willtype):
+        if name in self.reactivity:
+            self.reactivity[name].append([willtype, name, other1, other2])
+        else:
+            self.reactivity[name] = [[willtype, name, other1, other2]]
+
 if __name__ == "__main__":
     env = FactEnviroment()
-    print(env.was("4", "2"))
+    env.will("a", "b", "c", "equal")
+    print(env.reactivity)
+    print(env.equality)
+    env.equal("4", "a")
+    print(env.reactivity)
+    print(env.equality)
