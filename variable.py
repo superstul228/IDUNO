@@ -1,91 +1,75 @@
 class Variable:
-    def __init__(self, name, vartype, is_const, is_bind, value):
-        self.name = name
+    def __init__(self, is_bind, vartype, is_const, name, value=None):
+        self.is_bind = is_bind
         self.vartype = vartype
         self.is_const = is_const
-        self.is_bind = is_bind
-        self.value = value
+        self.name = name
+        if not value == None:
+            self.value = value
+            self.is_init = True
+        else:
+            self.is_init = False
+
+    def __repr__(self):
+        return f"{"inited" if self.is_init else "uninited"}{"const " if self.is_const else "var "}{"binded " if self.is_bind else ""}{self.vartype} {self.name} = {self.value}"
 
     def equal(self, other):
-        if not self.is_const:
-            if isinstance(other, Variable):
-                if self.vartype == other.vartype:
-                    self.value = other.value
-                    return True
-                else:
-                    if not self.is_bind:
-                        self.vartype = other.vartype
+        if other.is_init:
+            if not self.is_const:
+                if isinstance(other, Variable):
+                    if self.vartype == other.vartype:
                         self.value = other.value
-
-
-
-class Integrer(Variable):
-    def __init__(self, name, vartype, is_const, is_bind, value):
-        super().self.__init__(self, name, vartype, is_const, is_bind, value)
-        if isinstance(int, self.value):
-            raise TypeError(f"{self.value} is not an int")
+                        return True
+                    else:
+                        if not self.is_bind:
+                            self.is_init = True
+                            self.vartype = other.vartype
+                            self.value = other.value
+                        else:
+                            raise Exception(f"{self.name} is type-binded, and {other.name} is another type")
+                else:
+                    raise Exception(f"{other} is not a variable")
+            else:
+                raise Exception(f"{self.name} is const")
 
     def __add__(self, other):
         if isinstance(other, Variable):
-            if self.vartype == other.vartype:
-                return self.value + other.value
+            match (self.vartype, other.vartype):
+                #===  INT  ===
+                case ("Int", "Int"):    return self.value + int(other.value)
+                case ("Int", "Trit"):   return self.value + int(other.value.value)
+                case ("Int", "Float"):  return self.value + int(other.value)
+                case ("Int", "Char"):   return self.value + ord(other.value)
+                #=== FLOAT ===
+                case ("Float", "Int"):  return self.value + float(other.value)
+                case ("Float", "Trit"): return self.value + float(other.value.value)
+                case ("Float", "Float"):return self.value + float(other.value)
+                case ("Float", "Char"): return self.value + float(ord(other.value))
+                #===  CHAR ===
+                case ("Char", "Trit"):          return chr(ord(self.value) + int(other.value.value))
+                case ("Char", "Int" | "Float"): return chr(ord(self.value) + int(other.value))
+                case ("Char", "Char"):          return chr(ord(self.value) + ord(other.value))
+                #===  TRIT ===
+                case ("Trit", "Trit"):          return Trit((self.value.value + other.value.value) > 0 if not self.value.is_iduno and not other.value.is_iduno else -1)
+                case ("Trit", "Int" | "Float"): return Trit((self.value.value + int(other.value)) > 0 if not self.value.is_iduno else -1)
+                case ("Trit", "Char"):          return Trit((self.value.value + ord(other.value)) > 0 if not self.value.is_iduno else -1)
+                #===  LIST ===
+                case ("List", "Int" | "Trit" | "Float" | "Char" | "List"): return self.value + [other.value]
+                #=== ERROR ===
+                case _:
+                    raise Exception(f"You cant add {other.name} to {self.name}")
 
-    def __radd__(self, other):
-        return self.__add__(other)
-        
     def __iadd__(self, other):
-        self.equal(self.__add__(other))
+        self.equal(Variable(self.is_bind, self.vartype, self.is_const, self.name, self.__add__(other)))
         return self
 
-    def __sub__(self, other):
-        if isinstance(other, Variable):
-            if self.vartype == other.vartype:
-                return self.value + other.value
 
-    def __rsub__(self, other):
-        return (self.__sub__(other))
-
-    def __isub__(self, other):
-        self.equal(self.__sub__(other))
-        return self
-
-    def __mul__(self, other):
-        if isinstance(other, Variable):
-            if self.vartype == other.vartype:
-                return self.value * other.value
-
-    def __rmul__(self, other):
-        return self.__mul__(other)
-
-    def __imul__(self, other):
-        self.equal(self.__mul__(other))
-        return self
-
-    def __truediv__(self, other):
-        if isinstance(other, Variable):
-            if self.vartype == other.vartype:
-                return self.value / other.value
-    
-    def __rtruediv__(self, other):
-        return self.__truediv__(other)
-
-    def __itruediv__(self, other):
-        self.equal(self.__truediv__(other))
-        return self
-
-    def __floordiv__(self, other):
-        if isinstance(other, Variable):
-            if self.vartype == other.vartype:
-                return self.value // other.value
-    
-    def __rfloordiv__(self, other):
-        return self.__floordiv__(self, other)
-
-    def __ifloordiv__(self, other):
-        self.equal(self.__floordiv__(self, other))
-        return self
-
-    def __mod__(self, other):
-        if isinstance(other, Variable):
-            if self
+if __name__ == "__main__":
+    num1 = Variable(False, "Int", False, "num1", 12)
+    print(num1)
+    num2 = Variable(False, "Int", False, "num2", 12)
+    print(num2)
+    num1 += num2
+    print("num1 += num2")
+    print(num1)
 
